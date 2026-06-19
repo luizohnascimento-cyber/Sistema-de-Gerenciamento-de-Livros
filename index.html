@@ -1,0 +1,79 @@
+<h1>Sistema de Gerenciamento de Livros</h1>
+
+<input type="text" placeholder="digite o titulo" id="titulo">
+<input type="text" placeholder="digite o autor" id="autor">
+
+<button onclick="cadastrar()">Cadastrar</button>
+<button onclick="visualizar()">Visualizar</button>
+
+<div id="lista"></div>
+
+<script>
+    let _livros = JSON.parse(localStorage.getItem('livros')) || []
+
+    function cadastrar () {
+        let titulo = document.getElementById('titulo').value
+        let autor = document.getElementById('autor').value
+        
+        let livro = {
+            'titulo': titulo,
+            'autor': autor
+        }
+        
+        let existe = false
+        _livros.forEach((livro) => {
+            if (titulo === livro.titulo) {
+                existe = true
+            }
+        })
+        
+        if (existe) {
+            alert('livro já cadastrado')
+        } else {
+            _livros.push(livro)
+            localStorage.setItem('livros', JSON.stringify(_livros))
+        }       
+    }
+
+    function visualizar() {
+        let lista = document.getElementById('lista')
+        lista.innerHTML = ''
+
+        _livros.forEach((livro, i) => {
+            lista.innerHTML += `
+                título: ${livro.titulo} <br>
+                autor: ${livro.autor} <br>
+                
+                <button onclick="deletar(${i})">
+                    deletar
+                </button>
+
+                <button onclick="editar(${i})">
+                    editar
+                </button>
+                <br><br>
+            `
+        });
+    }
+
+    function editar(i) {
+        let novoTitulo = prompt('digite o novo titulo', _livros[i].email)
+        let novoAutor = prompt('digite o novo autor', _livros[i].senha)
+
+        if (novoTitulo){
+            _livros[i].titulo = novoTitulo
+            _livros[i].autor = novoAutor
+
+            visualizar()
+            localStorage.setItem('livros', JSON.stringify(_livros))
+        }
+    }
+
+    function deletar(i) {
+        alert('Livro deletado com sucesso')
+        _livros.splice(i, 1)
+        
+        visualizar()
+        localStorage.setItem('livros', JSON.stringify(_livros))
+    }
+</script>
